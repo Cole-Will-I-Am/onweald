@@ -1,0 +1,10 @@
+[Unit]
+Description=Onweald Chronicler — hourly milestone review of both minds
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /srv/onweald/runner/chronicler.py
+User=root
+TimeoutStartSec=400

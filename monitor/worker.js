@@ -31,6 +31,8 @@ export default {
       if (p === "/api/ingest" && m === "POST") return await ingestCycle(request, env);
       if (p === "/api/journal/ingest" && m === "POST") return await ingestJournal(request, env);
       if (p === "/api/messages/ingest" && m === "POST") return await ingestMessage(request, env);
+      if (p === "/api/milestones/ingest" && m === "POST") return await ingestMilestone(request, env);
+      if (p === "/api/milestones" && m === "GET") return await milestonesList(url, env);
 
       if (p === "/api/overview" && m === "GET") return await overview(env);
       if (p === "/api/cycles" && m === "GET") return await cyclesList(url, env);
@@ -144,6 +146,29 @@ async function journalList(url, env) {
        WHERE agent=? ORDER BY ts ASC, id ASC`
   ).bind(agent).all()).results || [];
   return json({ agent, entries: rows.length, items: rows });
+}
+
+async function ingestMilestone(request, env) {
+  if (!authed(request, env)) return json({ error: "unauthorized" }, 401);
+  const e = await request.json();
+  const title = (e.title || "").toString().trim();
+  if (!title) return json({ error: "empty" }, 400);
+  const dup = await env.DB.prepare(`SELECT id FROM milestones WHERE title=? LIMIT 1`).bind(title).first();
+  if (dup) return json({ ok: true, dedup: true });
+  const agent = AGENTS.includes((e.agent || "").toString()) ? e.agent : "shared";
+  await env.DB.prepare(
+    `INSERT INTO milestones (ts, agent, title, summary, tag) VALUES (?,?,?,?,?)`
+  ).bind(e.ts || new Date().toISOString(), agent, title,
+         (e.summary || "").toString().slice(0, 4000), (e.tag || "milestone").toString()).run();
+  return json({ ok: true });
+}
+
+async function milestonesList(url, env) {
+  const limit = Math.min(parseInt(url.searchParams.get("limit") || "200", 10), 300);
+  const rows = (await env.DB.prepare(
+    `SELECT ts, agent, title, summary, tag FROM milestones ORDER BY id DESC LIMIT ?`
+  ).bind(limit).all()).results || [];
+  return json({ count: rows.length, milestones: rows });
 }
 
 async function messagesList(url, env) {

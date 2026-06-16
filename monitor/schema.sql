@@ -23,3 +23,9 @@ CREATE TABLE messages (
   ts TEXT, sender TEXT, text TEXT,
   UNIQUE(ts, sender)
 );
+
+CREATE TABLE IF NOT EXISTS milestones (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT, agent TEXT, title TEXT UNIQUE, summary TEXT, tag TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_ms_ts ON milestones(ts);

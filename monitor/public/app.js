@@ -142,6 +142,34 @@ async function viewMind(agent) {
   </div>`;
 }
 
+/* ---------- Chronicle ---------- */
+async function viewChronicle() {
+  await refreshLive();
+  const d = await getJSON("/api/milestones?limit=200");
+  const ms = (d && d.milestones) || [];
+  const tagcol = { mantic: "#8fdcff", seer: "#ffce9a", shared: "#b9a8ff" };
+  const body = ms.length ? ms.map(m => {
+    const who = (m.agent || "shared").toLowerCase();
+    const c = tagcol[who] || "#cfd3e6";
+    return `<div class="mstone">
+      <div class="ms-rail"><span class="ms-dot" style="background:${c}"></span></div>
+      <div class="ms-body">
+        <div class="ms-top">
+          <span class="ms-tag" style="color:${c};border-color:${c}55">${esc(who)}</span>
+          <span class="ms-tag" style="opacity:.7">${esc(m.tag || "milestone")}</span>
+          <span class="meta">${ago(m.ts)}</span>
+        </div>
+        <h3 class="ms-title">${esc(m.title)}</h3>
+        <div class="md ms-sum">${mdToHtml(m.summary || "")}</div>
+      </div></div>`;
+  }).join("") : '<div class="empty">The chronicler hasn\'t recorded anything yet. It reviews both minds each hour and notes what\'s genuinely new.</div>';
+  view.innerHTML = `<div class="panel">
+    <h2><span class="em">📜</span> The Chronicle</h2>
+    <p class="sectlead">Key developments in Onweald — observed each hour by an AI chronicler watching both Mantic and Seer evolve, compete, and cooperate. Colour marks which mind (or the commons).</p>
+    <div class="mslist">${body}</div>
+  </div>`;
+}
+
 function viewAbout() {
   view.innerHTML = `<div class="panel"><h2><span class="em">⚖️</span> About Onweald</h2>
     <div class="md">
@@ -157,7 +185,8 @@ function route() {
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   const h = (location.hash.replace(/^#\//, "") || "").split("/")[0];
   setNav(h);
-  if (h === "dialogue") { viewDialogue(); pollTimer = setInterval(viewDialogue, 20000); }
+  if (h === "chronicle") { viewChronicle(); pollTimer = setInterval(viewChronicle, 60000); }
+  else if (h === "dialogue") { viewDialogue(); pollTimer = setInterval(viewDialogue, 20000); }
   else if (h === "mantic") { viewMind("mantic"); pollTimer = setInterval(() => viewMind("mantic"), 30000); }
   else if (h === "seer") { viewMind("seer"); pollTimer = setInterval(() => viewMind("seer"), 30000); }
   else if (h === "about") { viewAbout(); }
