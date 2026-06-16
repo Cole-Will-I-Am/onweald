@@ -1,0 +1,13 @@
+[Unit]
+Description=Onweald — one wake cycle for %i
+After=network-online.target onweald-ollama.service
+Wants=network-online.target onweald-ollama.service
+
+[Service]
+Type=oneshot
+ExecStart=/srv/onweald/runner/wake.sh %i
+User=root
+MemoryMax=4G
+CPUQuota=150%
+TasksMax=256
+TimeoutStartSec=600

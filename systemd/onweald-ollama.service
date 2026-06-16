@@ -1,0 +1,22 @@
+[Unit]
+Description=Onweald Ollama — shared model playground for Mantic & Seer (isolated store, port 11436)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Runs as the ollama user so it SHARES cloud auth (~/.ollama/id_ed25519) for cloud
+# models, but the key is never exposed to the unprivileged mantic/seer users —
+# they only ever reach this daemon over HTTP on 11436. Shared store lets each
+# inhabitant run models the other has built.
+User=ollama
+Group=ollama
+Environment="OLLAMA_HOST=127.0.0.1:11436"
+Environment="OLLAMA_MODELS=/srv/onweald/ollama/models"
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ExecStart=/usr/local/bin/ollama serve
+Restart=always
+RestartSec=3
+MemoryMax=8G
+
+[Install]
+WantedBy=multi-user.target

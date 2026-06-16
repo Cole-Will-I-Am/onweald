@@ -1,0 +1,17 @@
+[Unit]
+Description=Onweald shared commons server (mantic+seer co-own it; 127.0.0.1:8091)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=onweald-srv
+Group=onweald
+ExecStart=/srv/onweald/runner/live-run.sh
+WorkingDirectory=/srv/onweald/commons/server
+Restart=always
+RestartSec=5
+MemoryMax=1G
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

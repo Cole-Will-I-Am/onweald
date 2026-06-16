@@ -1,0 +1,20 @@
+name = "onweald-monitor"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+# SEER-styled live monitor served from ./public; the Worker handles /api/*.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# One row per wake cycle, pushed from the VPS harness.
+[[d1_databases]]
+binding = "DB"
+database_name = "onweald"
+database_id = "b057485f-6caf-4e66-9c75-5826fa8da096"
+
+# onweald.manticthink.com — Cloudflare manages DNS + TLS for the custom domain.
+[[routes]]
+pattern = "onweald.manticthink.com"
+custom_domain = true

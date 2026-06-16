@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+*.env
+*.token
+.ingest_token
+__pycache__/
+*.pyc
+.dev.vars
