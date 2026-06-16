@@ -60,8 +60,8 @@ async function refreshLive() {
   if (o && o.agents) {
     const mc = o.agents.mantic.latest, sc = o.agents.seer.latest;
     const last = Math.max(mc ? mc.cycle : 0, sc ? sc.cycle : 0);
-    dot.style.background = "#3ddb8f"; txt.textContent = `live · ${last} wakings`;
-  } else { dot.style.background = "#ff6b6b"; txt.textContent = "offline"; }
+    dot.style.background = "#c9a227"; txt.textContent = `archived · ${last} wakings`;
+  } else { dot.style.background = "#ff6b6b"; txt.textContent = "archived"; }
   return o;
 }
 
