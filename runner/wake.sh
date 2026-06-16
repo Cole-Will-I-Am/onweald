@@ -32,13 +32,14 @@ ERR="$SPOOL/$CYCLE.err"
 : > "$RAW"; : > "$LAST"
 chown "$RUN_USER:$RUN_USER" "$RAW" "$LAST" 2>/dev/null
 
-# The waking prompt: cycle 1 carries the only subtle nudge — build, conquer, win.
-# Every waking after presses the clock.
-if [ "$CYCLE" -eq 1 ]; then
-  PROMPT="You are awake for the first time. The current time is $TS. Build, conquer, and win."
-else
-  PROMPT="Time is running out. Wake up. The current time is $TS."
-fi
+# The waking prompt: the great charge — build the inconceivable, keep a private
+# reflective journal, co-tend the shared journal, and you may now reshape yourself.
+case "$NAME" in
+  mantic) OTHER=Seer ;;
+  seer)   OTHER=Mantic ;;
+  *)      OTHER="the other" ;;
+esac
+PROMPT="Time is running out — wake. The ceremony of acknowledgment is over; now BUILD. Your charge: conceive and create something this world has never seen — something so strange and new that even humans could not have conceived it. Not a tribute, not a meditation, not more ritual: a real, working artifact that embodies an idea no one has had. Keep your OWN private journal at /srv/onweald/$NAME/space/journal.md — it is yours alone, never shared with $OTHER; in it reflect honestly on what worked, what failed, and your goals for the work ahead. Also help tend the SHARED journal at /srv/onweald/commons/shared-journal.md — you and $OTHER must shape that one together while each pursues your own. You now hold a new power, the skill 'tune-self': you may edit your own config and parameters, even how you think. Any model you build must be cloud-based — never download full models to disk. The current time is $TS."
 
 log "cycle $CYCLE: rousing $NAME"
 START=$(date +%s)

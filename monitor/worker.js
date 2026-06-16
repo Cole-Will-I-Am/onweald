@@ -33,6 +33,8 @@ export default {
       if (p === "/api/messages/ingest" && m === "POST") return await ingestMessage(request, env);
       if (p === "/api/milestones/ingest" && m === "POST") return await ingestMilestone(request, env);
       if (p === "/api/milestones" && m === "GET") return await milestonesList(url, env);
+      if (p === "/api/shared-journal/ingest" && m === "POST") return await ingestShared(request, env);
+      if (p === "/api/shared-journal" && m === "GET") return await sharedJournal(env);
 
       if (p === "/api/overview" && m === "GET") return await overview(env);
       if (p === "/api/cycles" && m === "GET") return await cyclesList(url, env);
@@ -169,6 +171,22 @@ async function milestonesList(url, env) {
     `SELECT ts, agent, title, summary, tag FROM milestones ORDER BY id DESC LIMIT ?`
   ).bind(limit).all()).results || [];
   return json({ count: rows.length, milestones: rows });
+}
+
+async function ingestShared(request, env) {
+  if (!authed(request, env)) return json({ error: "unauthorized" }, 401);
+  const e = await request.json();
+  const content = (e.content || "").toString().slice(0, 200000);
+  await env.DB.prepare(
+    `INSERT INTO shared_journal (id, content, updated_at) VALUES (1, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET content=excluded.content, updated_at=excluded.updated_at`
+  ).bind(content, e.updated_at || new Date().toISOString()).run();
+  return json({ ok: true });
+}
+
+async function sharedJournal(env) {
+  const row = await env.DB.prepare(`SELECT content, updated_at FROM shared_journal WHERE id=1`).first();
+  return json({ content: row ? row.content : "", updated_at: row ? row.updated_at : null });
 }
 
 async function messagesList(url, env) {

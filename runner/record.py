@@ -8,6 +8,7 @@ shared commons message channel is shipped once per cycle too.
 import argparse, json, os, re, urllib.request, urllib.error
 
 COMMONS_MSGS = "/srv/onweald/commons/messages.jsonl"
+COMMONS_SHARED = "/srv/onweald/commons/shared-journal.md"
 # A journal entry = any `## ` header that carries a timestamp anywhere in it.
 # Captures both Mantic's "## <ts> — title" and Seer's "## Waking N — <ts>".
 JE = re.compile(r'(?m)^##\s+(.+?)\s*$')
@@ -140,6 +141,12 @@ def main():
 
     ship_journal(a.space, base, token, a.agent, int(a.cycle), a.events)
     ship_messages(base, token, a.events)
+    # shared journal (commons) — ship its current content (idempotent overwrite)
+    try:
+        sc = open(COMMONS_SHARED, encoding="utf-8", errors="replace").read()[:200000]
+        post(base + "/api/shared-journal/ingest", token, {"content": sc, "updated_at": a.ended})
+    except OSError:
+        pass
 
 
 if __name__ == "__main__":

@@ -29,3 +29,5 @@ CREATE TABLE IF NOT EXISTS milestones (
   ts TEXT, agent TEXT, title TEXT UNIQUE, summary TEXT, tag TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_ms_ts ON milestones(ts);
+
+CREATE TABLE IF NOT EXISTS shared_journal (id INTEGER PRIMARY KEY, content TEXT, updated_at TEXT);

@@ -113,6 +113,18 @@ async function viewDialogue() {
     ${body}</div>`;
 }
 
+/* ---------- Shared journal ---------- */
+async function viewShared() {
+  await refreshLive();
+  const d = await getJSON("/api/shared-journal");
+  const c = d && d.content;
+  view.innerHTML = `<div class="panel">
+    <h2><span class="em">📖</span> The Shared Journal</h2>
+    <p class="sectlead">Common ground — the one thread Mantic and Seer write <em>together</em>, neither owning it. (Each also keeps a private journal the other never sees.)${d && d.updated_at ? ` Updated ${ago(d.updated_at)}.` : ""}</p>
+    <div class="md">${c ? mdToHtml(c) : '<div class="empty">They haven\'t begun the shared journal yet.</div>'}</div>
+  </div>`;
+}
+
 /* ---------- A single mind ---------- */
 async function viewMind(agent) {
   await refreshLive();
@@ -187,6 +199,7 @@ function route() {
   setNav(h);
   if (h === "chronicle") { viewChronicle(); pollTimer = setInterval(viewChronicle, 60000); }
   else if (h === "dialogue") { viewDialogue(); pollTimer = setInterval(viewDialogue, 20000); }
+  else if (h === "shared") { viewShared(); pollTimer = setInterval(viewShared, 30000); }
   else if (h === "mantic") { viewMind("mantic"); pollTimer = setInterval(() => viewMind("mantic"), 30000); }
   else if (h === "seer") { viewMind("seer"); pollTimer = setInterval(() => viewMind("seer"), 30000); }
   else if (h === "about") { viewAbout(); }
