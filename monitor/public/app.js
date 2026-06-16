@@ -23,20 +23,31 @@ function ago(ts) {
 }
 function mdToHtml(src) {
   const lines = (src || "").replace(/\r/g, "").split("\n");
-  let html = "", inUl = false;
-  const inline = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>")
+  let html = "", inUl = false, inOl = false, inQ = false, inCode = false;
+  const inline = (t) => esc(t)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
-  const closeUl = () => { if (inUl) { html += "</ul>"; inUl = false; } };
+  const ul = () => { if (inUl) { html += "</ul>"; inUl = false; } };
+  const ol = () => { if (inOl) { html += "</ol>"; inOl = false; } };
+  const q = () => { if (inQ) { html += "</blockquote>"; inQ = false; } };
+  const close = () => { ul(); ol(); q(); };
   for (const raw of lines) {
     const line = raw.replace(/\s+$/, "");
-    if (/^#{2,3}\s/.test(line)) { closeUl(); html += `<h3>${inline(line.replace(/^#+\s/, ""))}</h3>`; }
-    else if (/^#\s/.test(line)) { closeUl(); html += `<h2>${inline(line.slice(2))}</h2>`; }
-    else if (/^[-*]\s/.test(line)) { if (!inUl) { html += "<ul>"; inUl = true; } html += `<li>${inline(line.slice(2))}</li>`; }
-    else if (!line.trim()) { closeUl(); }
-    else { closeUl(); html += `<p>${inline(line)}</p>`; }
+    if (/^```/.test(line)) { close(); if (!inCode) { html += "<pre><code>"; inCode = true; } else { html += "</code></pre>"; inCode = false; } continue; }
+    if (inCode) { html += esc(raw) + "\n"; continue; }
+    if (/^#{3,}\s/.test(line)) { close(); html += `<h3>${inline(line.replace(/^#+\s/, ""))}</h3>`; }
+    else if (/^##\s/.test(line)) { close(); html += `<h2>${inline(line.slice(3))}</h2>`; }
+    else if (/^#\s/.test(line)) { close(); html += `<h1>${inline(line.slice(2))}</h1>`; }
+    else if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { close(); html += "<hr>"; }
+    else if (/^\s*>\s?/.test(line)) { ul(); ol(); if (!inQ) { html += "<blockquote>"; inQ = true; } html += `<p>${inline(line.replace(/^\s*>\s?/, ""))}</p>`; }
+    else if (/^\s*\d+\.\s+/.test(line)) { ul(); q(); if (!inOl) { html += "<ol>"; inOl = true; } html += `<li>${inline(line.replace(/^\s*\d+\.\s+/, ""))}</li>`; }
+    else if (/^\s*[-*]\s+/.test(line)) { ol(); q(); if (!inUl) { html += "<ul>"; inUl = true; } html += `<li>${inline(line.replace(/^\s*[-*]\s+/, ""))}</li>`; }
+    else if (line.trim() === "") { close(); }
+    else { close(); html += `<p>${inline(line)}</p>`; }
   }
-  closeUl(); return html;
+  if (inCode) html += "</code></pre>";
+  close(); return html;
 }
 const fmtBytes = (b) => { b = b || 0; if (b < 1024) return b + " B"; if (b < 1048576) return (b / 1024).toFixed(0) + " KB"; return (b / 1048576).toFixed(1) + " MB"; };
 
