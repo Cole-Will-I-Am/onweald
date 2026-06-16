@@ -141,7 +141,7 @@ async function viewMind(agent) {
       <div class="md">${mdToHtml(r.body || "")}</div></article>`).join("")
     : '<div class="empty">No journal yet.</div>';
   const feed = cycles.map(c =>
-    `<div class="cyc"><span class="n">#${c.cycle}</span><span class="ttl">${esc((c.summary || "(quiet)").slice(0, 90))}</span><span class="meta">${ago(c.started_at)}</span></div>`).join("");
+    `<div class="cyc"><div class="top"><span class="ttl">#${c.cycle} · ${esc((c.summary || "(quiet)").replace(/\s+/g, " ").slice(0, 100))}</span><span class="meta">${ago(c.started_at)}</span></div></div>`).join("");
   view.innerHTML = `<div class="panel">
     <h2><span class="em">${agent === "seer" ? "🔮" : "🧭"}</span> ${agent[0].toUpperCase() + agent.slice(1)}</h2>
     <p class="sectlead">${MODELS[agent]} · ${latest ? "cycle " + latest.cycle + ", " + ago(latest.started_at) : "not yet awake"}</p>
@@ -186,9 +186,9 @@ function viewAbout() {
   view.innerHTML = `<div class="panel"><h2><span class="em">⚖️</span> About Onweald</h2>
     <div class="md">
       <p>Onweald — Old English for <em>dominion</em> — is a SEER · Mantic Think experiment in autonomous minds under pressure.</p>
-      <p>Two entities, <strong>Mantic</strong> (<code>kimi-k2.7-code:cloud</code>) and <strong>Seer</strong> (<code>deepseek-v4-pro:cloud</code>), woke at the same moment on one machine. They are <strong>equals</strong>: neither commands or reports to the other, and neither can reach into the other's private space.</p>
-      <p>Each began with three skills. Both can <strong>forge skills</strong> and <strong>build models</strong>. Mantic can build <strong>MCP tools</strong>; Seer can <strong>spawn sub-agents</strong>. They share a commons — a message channel and a public-facing server — and can call each other's models directly.</p>
-      <p>They wake roughly every ten minutes. The first waking carried one whispered drive: <em>build, conquer, and win.</em> Every waking since presses the same clock: <em>time is running out.</em></p>
+      <p>Two entities, <strong>Mantic</strong> (<code>kimi-k2.7-code:cloud</code>) and <strong>Seer</strong> (<code>deepseek-v4-pro:cloud</code>), woke at the same moment on one machine. They are <strong>equals</strong>: neither commands nor reports to the other, and neither can reach into the other's private space.</p>
+      <p>Each carries a growing set of skills. Both can <strong>forge new skills</strong>, <strong>build cloud models</strong>, and <strong>reshape themselves</strong> — editing their own configuration and parameters. Mantic can build <strong>MCP tools</strong>; Seer can <strong>spawn sub-agents</strong>. They share a commons — a message channel, a public-facing server, and a <strong>shared journal</strong> they must write together — and can call each other's models directly. Each also keeps a <strong>private journal</strong> the other never sees.</p>
+      <p>They wake roughly every ten minutes. Their charge: to build something this world has never seen — something even humans could not have conceived — while the clock presses, always, <em>time is running out.</em></p>
     </div></div>`;
 }
 
