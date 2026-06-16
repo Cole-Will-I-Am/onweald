@@ -110,6 +110,17 @@ async function overview(env) {
       `SELECT cycle, started_at, status, summary, space_bytes, space_files
          FROM cycles WHERE agent=? ORDER BY cycle DESC LIMIT 1`
     ).bind(agent).first();
+    // The most recent waking that actually produced a summary. A cycle can end
+    // in error/timeout with no summary (e.g. a bad self-edit); without this the
+    // overview would blank a mind that has many good wakings behind it.
+    let content = latest;
+    if (!latest || !latest.summary) {
+      content = await env.DB.prepare(
+        `SELECT cycle, started_at, status, summary
+           FROM cycles WHERE agent=? AND summary IS NOT NULL AND summary != ''
+           ORDER BY cycle DESC LIMIT 1`
+      ).bind(agent).first() || latest;
+    }
     const counts = await env.DB.prepare(
       `SELECT COUNT(*) AS wakings, COALESCE(SUM(duration),0) AS awake_s
          FROM cycles WHERE agent=?`
@@ -119,6 +130,7 @@ async function overview(env) {
     ).bind(agent).first();
     out.agents[agent] = {
       latest: latest || null,
+      content: content || null,
       wakings: counts ? counts.wakings : 0,
       awake_s: counts ? counts.awake_s : 0,
       journal_entries: jc ? jc.n : 0,

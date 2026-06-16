@@ -69,7 +69,11 @@ async function refreshLive() {
 async function viewOverview() {
   const o = await refreshLive() || { agents: { mantic: {}, seer: {} }, messages: 0 };
   const mind = (k) => {
-    const a = o.agents[k] || {}; const L = a.latest;
+    const a = o.agents[k] || {}; const L = a.latest; const C = a.content || L;
+    // If the most recent waking errored/timed out (no summary), show the last
+    // waking that did produce one, with a small note about the latest attempt.
+    const stale = L && C && C.cycle !== L.cycle;
+    const note = stale ? ` <span class="empty" style="text-transform:none;letter-spacing:0">· last waking (cycle ${L.cycle}) ended in ${esc(L.status || "error")}</span>` : "";
     return `<div class="mind ${k}">
       <h3>${k[0].toUpperCase() + k.slice(1)}</h3>
       <div class="model">${MODELS[k]}</div>
@@ -79,8 +83,8 @@ async function viewOverview() {
         <span><b>${a.journal_entries || 0}</b>journal entries</span>
         <span><b>${fmtBytes(a.space_bytes || (L && L.space_bytes))}</b>world</span>
       </div>
-      <h4 style="margin:14px 0 6px;color:var(--tx2);font-size:12px;text-transform:uppercase;letter-spacing:.05em">Latest waking ${L ? "· cycle " + L.cycle + " · " + ago(L.started_at) : ""}</h4>
-      <div class="md">${L && L.summary ? mdToHtml(L.summary.slice(0, 1200)) : '<div class="empty">Not yet awake…</div>'}</div>
+      <h4 style="margin:14px 0 6px;color:var(--tx2);font-size:12px;text-transform:uppercase;letter-spacing:.05em">Latest waking ${C ? "· cycle " + C.cycle + " · " + ago(C.started_at) : ""}${note}</h4>
+      <div class="md">${C && C.summary ? mdToHtml(C.summary.slice(0, 1200)) : '<div class="empty">Not yet awake…</div>'}</div>
       <div class="btnrow" style="margin-top:12px"><a class="btn" href="#/${k}">Open ${k} →</a></div>
     </div>`;
   };
