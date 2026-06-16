@@ -1,0 +1,7 @@
+[Unit]
+Description=Onweald backup — snapshot both minds' spaces + commons into root-owned git
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/onweald-backup.sh
+User=root
